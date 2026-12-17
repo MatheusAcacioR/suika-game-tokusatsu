@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0f1e" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="Suikatsu — Combine capacetes clássicos de Super Sentai neste puzzle estilo Suika Game para celular e desktop."
+    />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>SUIKATSU! — Super Sentai Helmet Merge</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">S</div>
+          <div class="brand-text">
+            <h1>SUIKATSU<span class="accent-dot">!</span></h1>
+            <p class="subtitle">Super Sentai Merge</p>
+          </div>
+        </div>
+
+        <nav class="topbar-tabs" aria-label="Navegação principal">
+          <button id="tab-game" class="nav-tab is-active" type="button" data-tab="game">
+            JOGAR
+          </button>
+          <button id="tab-inventory" class="nav-tab" type="button" data-tab="inventory">
+            INVENTÁRIO
+          </button>
+          <button id="tab-ranking" class="nav-tab" type="button" data-tab="ranking">
+            <span class="tab-label-desktop">RANKING MUNDIAL</span>
+            <span class="tab-label-mobile">RANKING</span>
+          </button>
+          <button id="tab-loja" class="nav-tab" type="button" data-tab="loja">
+            LOJA
+          </button>
+        </nav>
+
+        <!-- Mobile-only score & next strip (Desktop shows Pontos/Recorde on Left Panel) -->
+        <div id="mobile-hud-pills" class="hud-pills">
+          <div class="stat-pill">
+            <span class="stat-label">PONTOS</span>
+            <strong id="hud-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill stat-pill-gold">
+            <span class="stat-label">RECORDE</span>
+            <strong id="hud-best" class="stat-value">0</strong>
+          </div>
+          <div class="next-pill" title="Próximo capacete">
+            <span class="stat-label">PRÓX.</span>
+            <div class="next-preview-box">
+              <img id="hud-next-img" alt="Próximo capacete" />
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            id="btn-guide"
+            class="icon-btn"
+            type="button"
+            title="Guia de Evolução Sentai"
+            aria-label="Guia de Evolução Sentai"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+          <button
+            id="btn-sound"
+            class="icon-btn"
+            type="button"
+            title="Alternar Som"
+            aria-label="Alternar Som"
+          >
+            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+          <button
+            id="btn-restart"
+            class="icon-btn icon-btn-danger"
+            type="button"
+            title="Reiniciar Partida"
+            aria-label="Reiniciar Partida"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- View 1: Game Workspace -->
+      <main id="view-game" class="workspace">
+        <!-- Desktop Left Sidebar: Pontos, Recorde + Sentai Evolution Ladder -->
+        <aside class="panel panel-left" aria-label="Placar e Linha Evolutiva">
+          <div class="left-score-grid">
+            <div class="left-score-card">
+              <span class="stat-label">PONTOS</span>
+              <strong id="desktop-score" class="left-score-value">0</strong>
+            </div>
+            <div class="left-score-card left-score-gold">
+              <span class="stat-label">RECORDE</span>
+              <strong id="desktop-best" class="left-score-value">0</strong>
+            </div>
+          </div>
+
+          <div class="panel-header">
+            <h2>LINHA EVOLUTIVA</h2>
+          </div>
+          <p class="panel-hint">Combine capacetes iguais para evoluir até o <strong>AkaRed</strong>!</p>
+          <ol id="desktop-ladder" class="evolution-ladder"></ol>
+        </aside>
+
+        <!-- Center Arena Stage -->
+        <section class="stage-column">
+          <div class="mode-bar">
+            <div class="mode-switch" role="group" aria-label="Modo de jogo">
+              <button id="btn-mode-infinite" class="mode-btn is-active" type="button">INFINITO</button>
+              <button id="btn-mode-levels" class="mode-btn" type="button">FASES (1–100)</button>
+            </div>
+            <button id="btn-open-levels" class="secondary-btn map-btn hidden" type="button">MAPA DE FASES</button>
+          </div>
+
+          <div id="phase-hud" class="phase-hud hidden" aria-live="polite">
+            <span id="phase-badge" class="phase-badge">FASE 1</span>
+            <span id="phase-objective" class="phase-objective">Alcance 250 pts</span>
+            <div class="phase-timers">
+              <span id="phase-total-timer" class="phase-timer hidden">⏱ 60s</span>
+              <span id="phase-move-timer" class="phase-timer phase-timer-move hidden">⚡ 5.0s</span>
+            </div>
+          </div>
+
+          <!-- Mobile Compact Evolution Strip (above stage so bottom Netlify bar never covers it) -->
+          <div class="mobile-evo-bar" role="region" aria-label="Evolução dos capacetes">
+            <div id="mobile-evo-strip" class="mobile-evo-strip"></div>
+          </div>
+
+          <div id="stage-wrap" class="stage-wrap">
+            <div id="board-frame" class="board-frame">
+              <canvas id="game-canvas" aria-label="Arena do jogo Suikatsu"></canvas>
+
+              <!-- Loading Curtain -->
+              <div id="loading-overlay" class="board-overlay">
+                <div class="overlay-card">
+                  <div class="spinner" aria-hidden="true"></div>
+                  <p class="overlay-kicker">CARREGANDO ARSENAL SENTAI...</p>
+                </div>
+              </div>
+
+              <!-- Toast Banner (Unlocks / Combos) -->
+              <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+              <!-- Game Over Overlay -->
+              <div id="gameover-overlay" class="board-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+                <div class="overlay-card gameover-card">
+                  <span id="new-record-badge" class="record-badge hidden">NOVO RECORDE!</span>
+                  <h2 id="gameover-title">FIM DA MISSÃO!</h2>
+                  <div id="gameover-helmet-wrap" class="gameover-helmet-wrap">
+                    <img id="gameover-helmet-img" alt="Maior capacete alcançado" />
+                    <span id="gameover-helmet-name" class="gameover-helmet-name"></span>
+                  </div>
+                  <div class="gameover-stats">
+                    <div class="go-stat">
+                      <span>PONTUAÇÃO</span>
+                      <strong id="go-score">0</strong>
+                    </div>
+                    <div class="go-stat">
+                      <span>RECORDE</span>
+                      <strong id="go-best">0</strong>
+                    </div>
+                    <div class="go-stat">
+                      <span>FUSÕES</span>
+                      <strong id="go-merges">0</strong>
+                    </div>
+                    <div class="go-stat">
+                      <span>MAX COMBO</span>
+                      <strong id="go-combo">x1</strong>
+                    </div>
+                  </div>
+
+                  <!-- Name submission for Ranking Mundial -->
+                  <form id="go-rank-form" class="go-rank-form">
+                    <label for="go-player-name" class="sr-only">Seu nome para o ranking</label>
+                    <input
+                      id="go-player-name"
+                      type="text"
+                      maxlength="18"
+                      autocomplete="nickname"
+                      placeholder="Seu nome para o ranking..."
+                    />
+                    <div class="go-rank-actions">
+                      <button id="btn-save-score" class="secondary-btn save-rank-btn" type="submit">
+                        REGISTRAR
+                      </button>
+                      <button id="btn-skip-score" class="secondary-btn skip-rank-btn" type="button">
+                        NÃO REGISTRAR
+                      </button>
+                    </div>
+                  </form>
+                  <p id="go-save-status" class="go-save-status hidden"></p>
+
+                  <button id="btn-play-again" class="primary-btn" type="button">
+                    JOGAR NOVAMENTE
+                  </button>
+                </div>
+              </div>
+
+              <!-- Level Result Overlay (Modo Fases) -->
+              <div id="level-result-overlay" class="board-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="level-result-title">
+                <div class="overlay-card level-result-card">
+                  <h2 id="level-result-title">FASE CONCLUÍDA!</h2>
+                  <p id="level-result-reason" class="level-result-reason"></p>
+                  <div id="level-stars-row" class="level-stars-row"></div>
+                  <div id="level-criteria-list" class="level-criteria-list"></div>
+                  <div class="gameover-stats">
+                    <div class="go-stat">
+                      <span>PONTUAÇÃO</span>
+                      <strong id="lvl-res-score">0</strong>
+                    </div>
+                    <div class="go-stat">
+                      <span>FUSÕES</span>
+                      <strong id="lvl-res-merges">0</strong>
+                    </div>
+                  </div>
+                  <div class="level-result-actions">
+                    <button id="btn-next-level" class="primary-btn" type="button">PRÓXIMA FASE</button>
+                    <div class="confirm-actions">
+                      <button id="btn-retry-level" class="secondary-btn" type="button">REPETIR</button>
+                      <button id="btn-result-map" class="secondary-btn" type="button">MAPA</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Restart Confirmation Overlay -->
+              <div id="confirm-overlay" class="board-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+                <div class="overlay-card confirm-card">
+                  <h2 id="confirm-title">REINICIAR PARTIDA?</h2>
+                  <p>Seu progresso na câmara atual será perdido.</p>
+                  <div class="confirm-actions">
+                    <button id="btn-confirm-cancel" class="secondary-btn" type="button">CONTINUAR</button>
+                    <button id="btn-confirm-ok" class="primary-btn" type="button">REINICIAR</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Desktop Right Sidebar: Next & Controls -->
+        <aside class="panel panel-right" aria-label="Próximo e Controles">
+          <div class="panel-card">
+            <span class="card-kicker">PRÓXIMO CAPACETE</span>
+            <div class="desktop-next-wrap">
+              <img id="desktop-next-img" alt="Próximo capacete" />
+            </div>
+          </div>
+
+          <div class="panel-card controls-card">
+            <span class="card-kicker">COMO JOGAR</span>
+            <ul class="controls-list">
+              <li><strong>Mouse / Toque:</strong> deslize para mirar e solte para lançar.</li>
+              <li><strong>Teclado:</strong> <code>←</code> <code>→</code> ou <code>A</code> <code>D</code> para mover, <code>Espaço</code> para soltar.</li>
+              <li><strong>Objetivo:</strong> una dois capacetes iguais para evoluir pela história Super Sentai!</li>
+            </ul>
+          </div>
+        </aside>
+      </main>
+
+      <!-- View 2: Inventário de Capacetes -->
+      <section id="view-inventory" class="tab-view hidden" aria-label="Inventário de Capacetes">
+        <div class="tab-card inventory-card">
+          <div id="inventory-list" class="inventory-list"></div>
+        </div>
+      </section>
+
+      <!-- View 3: Ranking Mundial -->
+      <section id="view-ranking" class="tab-view hidden" aria-label="Ranking Mundial">
+        <div class="tab-card ranking-card">
+          <div class="tab-card-header">
+            <div>
+              <h2>RANKING MUNDIAL</h2>
+              <p class="tab-card-sub">Melhores pontuações registradas pelos jogadores</p>
+            </div>
+            <div class="tab-card-actions">
+              <button id="btn-refresh-ranking" class="secondary-btn small-btn" type="button">ATUALIZAR</button>
+              <button class="primary-btn small-btn btn-back-game" type="button">VOLTAR AO JOGO</button>
+            </div>
+          </div>
+          <div id="ranking-list" class="ranking-list"></div>
+        </div>
+      </section>
+
+      <!-- View 3: Loja (Placeholder futuro) -->
+      <section id="view-loja" class="tab-view hidden" aria-label="Loja Sentai">
+        <div class="tab-card loja-card">
+          <div class="loja-badge">EM BREVE</div>
+          <h2>LOJA SENTAI</h2>
+          <p class="loja-desc">
+            Área reservada para futuras novidades do SUIKATSU!
+          </p>
+          <div class="loja-preview-grid">
+            <div class="loja-preview-item">
+              <strong>Temas de Arena</strong>
+              <span>Cabines e cenários especiais</span>
+            </div>
+            <div class="loja-preview-item">
+              <strong>Efeitos de Fusão</strong>
+              <span>Explosões e faíscas customizadas</span>
+            </div>
+            <div class="loja-preview-item">
+              <strong>Coleções Extras</strong>
+              <span>Novas equipes e capacetes</span>
+            </div>
+          </div>
+          <button class="primary-btn btn-back-game" type="button">VOLTAR AO JOGO</button>
+        </div>
+      </section>
+
+      <!-- Level Selector Modal (100 Fases) -->
+      <div id="levels-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+        <div class="modal-sheet levels-sheet">
+          <div class="modal-header">
+            <div>
+              <h2 id="levels-title">MODO FASES (1–100)</h2>
+              <p id="levels-subtitle" class="modal-sub">Escolha uma missão para jogar</p>
+            </div>
+            <button id="btn-close-levels" class="icon-btn" type="button" aria-label="Fechar mapa de fases">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <div id="chapter-tabs" class="chapter-tabs"></div>
+          <div id="levels-grid" class="levels-grid"></div>
+        </div>
+      </div>
+
+      <!-- Full Encyclopedia / Evolution Guide Modal -->
+      <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <div>
+              <h2 id="guide-title">ENCICLOPÉDIA SENTAI</h2>
+              <p id="guide-subtitle" class="modal-sub">Ordem de evolução dos 11 capacetes</p>
+            </div>
+            <button id="btn-close-guide" class="icon-btn" type="button" aria-label="Fechar guia">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <div id="guide-grid" class="guide-grid"></div>
+          <div class="modal-footer">
+            <p class="modal-tip">
+              Dica: dois <strong>AkaRed</strong> juntos disparam o golpe <strong>Henshin Supremo</strong> (+1500 pts)!
+            </p>
+            <div class="modal-toggles">
+              <button id="btn-toggle-haptics" class="secondary-btn small-btn" type="button">
+                Vibração: LIGADA
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

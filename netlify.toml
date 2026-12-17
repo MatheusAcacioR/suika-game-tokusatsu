@@ -1,0 +1,23 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  environment = { NODE_VERSION = "20" }
+
+[functions]
+  node_bundler = "esbuild"
+
+[context.deploy-preview.environment]
+  VITE_APP_MODE = "dev"
+
+[context.branch-deploy.environment]
+  VITE_APP_MODE = "dev"
+
+[context.dev.environment]
+  VITE_APP_MODE = "dev"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

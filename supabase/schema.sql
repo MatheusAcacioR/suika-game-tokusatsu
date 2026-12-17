@@ -1,0 +1,98 @@
+-- Execute este script no SQL Editor do seu projeto Supabase
+-- para criar a tabela de ranking mundial e a função segura de envio de pontuação.
+
+CREATE TABLE IF NOT EXISTS public.ranking_scores (
+  id BIGSERIAL PRIMARY KEY,
+  player_key TEXT NOT NULL UNIQUE,
+  player_name TEXT NOT NULL,
+  score INTEGER NOT NULL CHECK (score >= 0),
+  max_tier INTEGER NOT NULL DEFAULT 0 CHECK (max_tier >= 0 AND max_tier <= 10),
+  merges INTEGER NOT NULL DEFAULT 0 CHECK (merges >= 0),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ranking_scores_order
+  ON public.ranking_scores (score DESC, updated_at ASC);
+
+ALTER TABLE public.ranking_scores ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read ranking" ON public.ranking_scores;
+CREATE POLICY "Public read ranking"
+  ON public.ranking_scores
+  FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+CREATE OR REPLACE FUNCTION public.submit_ranking_score(
+  p_name TEXT,
+  p_score INTEGER,
+  p_max_tier INTEGER DEFAULT 0,
+  p_merges INTEGER DEFAULT 0
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_clean_name TEXT;
+  v_key TEXT;
+  v_score INTEGER;
+  v_tier INTEGER;
+  v_merges INTEGER;
+  v_existing public.ranking_scores%ROWTYPE;
+  v_saved public.ranking_scores%ROWTYPE;
+  v_updated BOOLEAN := true;
+BEGIN
+  v_clean_name := COALESCE(
+    NULLIF(LEFT(REGEXP_REPLACE(BTRIM(COALESCE(p_name, '')), '\s+', ' ', 'g'), 18), ''),
+    'Ranger Anônimo'
+  );
+  v_key := LOWER(v_clean_name);
+  v_score := GREATEST(0, COALESCE(p_score, 0));
+  v_tier := LEAST(10, GREATEST(0, COALESCE(p_max_tier, 0)));
+  v_merges := GREATEST(0, COALESCE(p_merges, 0));
+
+  SELECT * INTO v_existing
+  FROM public.ranking_scores
+  WHERE player_key = v_key;
+
+  IF FOUND THEN
+    IF v_existing.score >= v_score THEN
+      v_saved := v_existing;
+      v_updated := false;
+    ELSE
+      UPDATE public.ranking_scores
+      SET player_name = v_clean_name,
+          score = v_score,
+          max_tier = v_tier,
+          merges = v_merges,
+          updated_at = NOW()
+      WHERE id = v_existing.id
+      RETURNING * INTO v_saved;
+      v_updated := true;
+    END IF;
+  ELSE
+    INSERT INTO public.ranking_scores (player_key, player_name, score, max_tier, merges)
+    VALUES (v_key, v_clean_name, v_score, v_tier, v_merges)
+    RETURNING * INTO v_saved;
+    v_updated := true;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'updated', v_updated,
+    'savedEntry', jsonb_build_object(
+      'id', v_saved.id::TEXT,
+      'name', v_saved.player_name,
+      'score', v_saved.score,
+      'maxTier', v_saved.max_tier,
+      'merges', v_saved.merges,
+      'createdAt', v_saved.updated_at
+    )
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.submit_ranking_score(TEXT, INTEGER, INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.submit_ranking_score(TEXT, INTEGER, INTEGER, INTEGER) TO anon, authenticated;

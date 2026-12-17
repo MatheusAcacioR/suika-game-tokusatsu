@@ -1,0 +1,13 @@
+atualizações
+
+- fazer um documento de roadmap
+- trabalhar com versionamentos (fazer uma versão adm com tudo liberado; uma versão pra produção hospeado em alguma plataforma (netlifi por exemplo) para publico apenas com os capacetes iniciais (sera liberado outros na loja futuramente); versão em desenvolvimento e/ou pra testes que eu terei acesso obviamente - a definir com o antigravity a melhor forma)
+- opção de não registrar no ranking
+- simplificar o inventario
+ - tirar escrita "inventario de capacetes"
+ - tirar a explicação de como usar o inventario
+ - tirar o botão de voltar ao jogo e de padrão reds
+ - tirar a escrita dos níveis, da temporada, ano, nome do ranger e tudo mais, deixar apenas o capacete de fato e a marcação em amarelo de qual esta equipado
+- deixar apenas um ranking da mesma pessoa
+- implementar fases, tempo, limite menor (dificuldades)
+- reporte bugs e sugestões

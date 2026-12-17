@@ -1,0 +1,29 @@
+{
+  "name": "suikatsu",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "build:prod": "tsc --noEmit && vite build --mode production",
+    "build:dev": "tsc --noEmit && vite build --mode development",
+    "build:adm": "tsc --noEmit && vite build --mode adm",
+    "preview": "vite preview --host",
+    "android:sync": "npm run build:prod && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^6.1.2",
+    "matter-js": "^0.20.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@types/matter-js": "^0.19.6",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11"
+  }
+}

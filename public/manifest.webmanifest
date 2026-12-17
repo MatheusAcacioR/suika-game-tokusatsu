@@ -1,0 +1,18 @@
+{
+  "name": "Suikatsu — Super Sentai Merge",
+  "short_name": "Suikatsu",
+  "description": "Jogo estilo Suika Game com capacetes de Super Sentai!",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090c18",
+  "theme_color": "#0b0f1e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
