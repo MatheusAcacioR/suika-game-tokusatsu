@@ -1028,12 +1028,6 @@ body {
   vertical-align: middle;
 }
 
-.env-pill-dev {
-  background: rgba(0, 229, 255, 0.16);
-  border: 1px solid rgba(0, 229, 255, 0.5);
-  color: #00e5ff;
-}
-
 .env-pill-adm {
   background: rgba(255, 210, 63, 0.18);
   border: 1px solid rgba(255, 210, 63, 0.6);

@@ -8,15 +8,6 @@
 [functions]
   node_bundler = "esbuild"
 
-[context.deploy-preview.environment]
-  VITE_APP_MODE = "dev"
-
-[context.branch-deploy.environment]
-  VITE_APP_MODE = "dev"
-
-[context.dev.environment]
-  VITE_APP_MODE = "dev"
-
 [[redirects]]
   from = "/*"
   to = "/index.html"
