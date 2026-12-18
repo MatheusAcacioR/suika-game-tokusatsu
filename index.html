@@ -627,6 +627,28 @@
           </form>
         </div>
       </div>
+
+      <!-- Startup Notice Modal (Jim Carter Bug/Suggestion Announcement) -->
+      <div id="welcome-report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-report-title">
+        <div class="modal-sheet welcome-report-sheet">
+          <div class="welcome-report-body">
+            <img id="welcome-jim-img" class="welcome-jim-avatar" alt="Jim Carter" />
+            <span class="loja-badge">AVISO IMPORTANTE</span>
+            <h2 id="welcome-report-title">FALE COM O JIM CARTER!</h2>
+            <p class="welcome-report-text">
+              Encontrou algum bug ou tem uma ideia para melhorar o jogo? Agora você pode enviar uma mensagem (com print da tela, se quiser) clicando no ícone de <strong>megafone</strong> no topo!
+            </p>
+            <div class="welcome-report-actions">
+              <button id="btn-welcome-open-report" class="primary-btn" type="button">
+                FALAR COM JIM CARTER
+              </button>
+              <button id="btn-welcome-dismiss" class="secondary-btn" type="button">
+                ENTENDI, VAMOS JOGAR!
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

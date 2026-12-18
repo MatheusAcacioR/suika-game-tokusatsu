@@ -128,6 +128,10 @@ const reportPreviewImg = document.getElementById('report-preview-img') as HTMLIm
 const btnReportRemoveImg = document.getElementById('btn-report-remove-img') as HTMLButtonElement;
 const reportStatus = document.getElementById('report-status') as HTMLParagraphElement;
 const btnReportSubmit = document.getElementById('btn-report-submit') as HTMLButtonElement;
+const welcomeReportModal = document.getElementById('welcome-report-modal') as HTMLDivElement;
+const welcomeJimImg = document.getElementById('welcome-jim-img') as HTMLImageElement;
+const btnWelcomeOpenReport = document.getElementById('btn-welcome-open-report') as HTMLButtonElement;
+const btnWelcomeDismiss = document.getElementById('btn-welcome-dismiss') as HTMLButtonElement;
 const btnCloseGuide = document.getElementById('btn-close-guide') as HTMLButtonElement;
 const btnSound = document.getElementById('btn-sound') as HTMLButtonElement;
 const iconSoundOn = document.getElementById('icon-sound-on') as unknown as SVGElement;
@@ -964,6 +968,10 @@ function closeReportModal(): void {
   reportModal.classList.add('hidden');
 }
 
+function closeWelcomeReportModal(): void {
+  welcomeReportModal.classList.add('hidden');
+}
+
 function clientToArenaX(clientX: number): number {
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0) return ARENA_WIDTH / 2;
@@ -982,7 +990,8 @@ function canAcceptBoardInput(): boolean {
       guideModal.classList.contains('hidden') &&
       levelsModal.classList.contains('hidden') &&
       authModal.classList.contains('hidden') &&
-      reportModal.classList.contains('hidden')
+      reportModal.classList.contains('hidden') &&
+      welcomeReportModal.classList.contains('hidden')
   );
 }
 
@@ -1079,6 +1088,7 @@ function bindEvents(): void {
       closeLevelsModal();
       closeAuthModal();
       closeReportModal();
+      closeWelcomeReportModal();
       confirmOverlay.classList.add('hidden');
       return;
     }
@@ -1155,6 +1165,14 @@ function bindEvents(): void {
   btnCloseReport.addEventListener('click', closeReportModal);
   reportModal.addEventListener('click', (e) => {
     if (e.target === reportModal) closeReportModal();
+  });
+  btnWelcomeDismiss.addEventListener('click', closeWelcomeReportModal);
+  btnWelcomeOpenReport.addEventListener('click', () => {
+    closeWelcomeReportModal();
+    openReportModal();
+  });
+  welcomeReportModal.addEventListener('click', (e) => {
+    if (e.target === welcomeReportModal) closeWelcomeReportModal();
   });
   reportImageInput.addEventListener('change', () => {
     const file = reportImageInput.files?.[0];
@@ -1323,6 +1341,7 @@ function bindEvents(): void {
 
 async function init(): Promise<void> {
   reportJimImg.src = jimCarterUrl;
+  welcomeJimImg.src = jimCarterUrl;
   syncHeaderModePill();
   onAuthChange(applyAuthStateToApp);
   void initAuth().then((state) => {
@@ -1362,6 +1381,7 @@ async function init(): Promise<void> {
 
     syncHud();
     loadingOverlay.classList.add('hidden');
+    welcomeReportModal.classList.remove('hidden');
 
     let lastTime = performance.now();
     const tick = (now: number) => {

@@ -1049,11 +1049,26 @@ body {
 
 .inv-variants-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 165, 255, 0.35) transparent;
+}
+
+.inv-variants-row::-webkit-scrollbar {
+  height: 4px;
+}
+
+.inv-variants-row::-webkit-scrollbar-thumb {
+  background: rgba(120, 165, 255, 0.35);
+  border-radius: 999px;
 }
 
 .inv-variant-btn {
+  flex-shrink: 0;
   width: 62px;
   height: 68px;
   display: grid;
@@ -1641,13 +1656,14 @@ body {
 @media (max-width: 959px) {
   .topbar {
     flex-wrap: wrap;
-    padding: 6px 10px;
+    padding: 6px 8px;
     gap: 6px;
   }
 
   .brand {
     order: 1;
     flex: 1 1 auto;
+    min-width: 0;
   }
 
   .brand-text .subtitle {
@@ -1655,17 +1671,41 @@ body {
   }
 
   .brand-text h1 {
-    font-size: 0.98rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
 
   .brand-badge {
-    width: 28px;
-    height: 28px;
-    font-size: 0.95rem;
+    width: 26px;
+    height: 26px;
+    font-size: 0.9rem;
   }
 
   .topbar-actions {
     order: 2;
+    gap: 4px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .auth-pill-btn {
+    height: 30px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 0.66rem;
+    max-width: 96px;
+    min-width: 0;
+  }
+
+  .auth-pill-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .auth-pill-btn svg {
+    width: 13px;
+    height: 13px;
   }
 
   .topbar-tabs {
@@ -1717,8 +1757,13 @@ body {
   }
 
   .icon-btn {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .icon-btn svg {
+    width: 15px;
+    height: 15px;
   }
 
   .workspace {
@@ -2187,4 +2232,55 @@ body {
   background: rgba(255, 46, 67, 0.16);
   border: 1px solid rgba(255, 46, 67, 0.5);
   color: #ff6b7d;
+}
+
+/* Startup Notice Modal (Jim Carter) */
+.welcome-report-sheet {
+  max-width: 400px;
+  text-align: center;
+}
+
+.welcome-report-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+}
+
+.welcome-jim-avatar {
+  width: 82px;
+  height: 82px;
+  border-radius: 18px;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid var(--accent-gold);
+  background: rgba(9, 13, 26, 0.85);
+  box-shadow: 0 8px 22px rgba(255, 210, 63, 0.28);
+}
+
+.welcome-report-body h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--accent-gold);
+  letter-spacing: 0.05em;
+}
+
+.welcome-report-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.welcome-report-text strong {
+  color: var(--accent-cyan);
+}
+
+.welcome-report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
 }
