@@ -1,4 +1,5 @@
 import './style.css';
+import jimCarterUrl from '../assets/Jim_Carter_Profile.webp';
 import { soundEngine } from './audio';
 import {
   AuthState,
@@ -30,6 +31,7 @@ import {
   savePlayerName,
   submitScore,
 } from './ranking';
+import { getRankMedalByTier11Count } from './ranks';
 import { SuikaRenderer } from './renderer';
 import { loadProgress, saveProgress, SavedProgress } from './storage';
 
@@ -100,6 +102,12 @@ const goCombo = document.getElementById('go-combo') as HTMLElement;
 const newRecordBadge = document.getElementById('new-record-badge') as HTMLElement;
 const gameoverHelmetImg = document.getElementById('gameover-helmet-img') as HTMLImageElement;
 const gameoverHelmetName = document.getElementById('gameover-helmet-name') as HTMLElement;
+const gameoverRankBadge = document.getElementById('gameover-rank-badge') as HTMLDivElement;
+const gameoverRankImg = document.getElementById('gameover-rank-img') as HTMLImageElement;
+const gameoverRankName = document.getElementById('gameover-rank-name') as HTMLElement;
+const infiniteRankPill = document.getElementById('infinite-rank-pill') as HTMLDivElement;
+const infiniteRankImg = document.getElementById('infinite-rank-img') as HTMLImageElement;
+const infiniteRankLabel = document.getElementById('infinite-rank-label') as HTMLElement;
 const goRankForm = document.getElementById('go-rank-form') as HTMLFormElement;
 const goPlayerName = document.getElementById('go-player-name') as HTMLInputElement;
 const btnSaveScore = document.getElementById('btn-save-score') as HTMLButtonElement;
@@ -107,6 +115,19 @@ const btnSkipScore = document.getElementById('btn-skip-score') as HTMLButtonElem
 const goSaveStatus = document.getElementById('go-save-status') as HTMLParagraphElement;
 
 const btnGuide = document.getElementById('btn-guide') as HTMLButtonElement;
+const btnReport = document.getElementById('btn-report') as HTMLButtonElement;
+const reportModal = document.getElementById('report-modal') as HTMLDivElement;
+const reportJimImg = document.getElementById('report-jim-img') as HTMLImageElement;
+const btnCloseReport = document.getElementById('btn-close-report') as HTMLButtonElement;
+const reportForm = document.getElementById('report-form') as HTMLFormElement;
+const reportAuthor = document.getElementById('report-author') as HTMLInputElement;
+const reportMessage = document.getElementById('report-message') as HTMLTextAreaElement;
+const reportImageInput = document.getElementById('report-image') as HTMLInputElement;
+const reportPreviewWrap = document.getElementById('report-preview-wrap') as HTMLDivElement;
+const reportPreviewImg = document.getElementById('report-preview-img') as HTMLImageElement;
+const btnReportRemoveImg = document.getElementById('btn-report-remove-img') as HTMLButtonElement;
+const reportStatus = document.getElementById('report-status') as HTMLParagraphElement;
+const btnReportSubmit = document.getElementById('btn-report-submit') as HTMLButtonElement;
 const btnCloseGuide = document.getElementById('btn-close-guide') as HTMLButtonElement;
 const btnSound = document.getElementById('btn-sound') as HTMLButtonElement;
 const iconSoundOn = document.getElementById('icon-sound-on') as unknown as SVGElement;
@@ -154,12 +175,14 @@ let gameMode: 'infinite' | 'levels' = 'infinite';
 let currentLevel: LevelConfig = LEVELS[0];
 let activeChapter = 1;
 let hasEnteredLevels = false;
+let reportImageDataUrl: string | null = null;
 let canvasCssW = ARENA_WIDTH;
 let canvasCssH = ARENA_HEIGHT;
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 let toastTimer: number | null = null;
 let isBeatRecordThisRun = false;
 let hasSavedCurrentRun = false;
+let lastInfiniteRankId: string | null = null;
 
 // Pointer & keyboard state
 let activePointerId: number | null = null;
@@ -295,6 +318,10 @@ function renderRankingEntries(entries: RankingEntry[]): void {
       const medal = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : `#${pos}`;
       const tierSpec = HELMET_TIERS[entry.maxTier] ?? HELMET_TIERS[0];
       const thumbSrc = sprites?.dataUrls[tierSpec.tier] ?? '';
+      const rankMedal = getRankMedalByTier11Count(entry.tier11Count ?? 0);
+      const rankText = rankMedal
+        ? `${rankMedal.label} (${entry.tier11Count}× T11) • `
+        : '';
       const dateStr = new Date(entry.createdAt).toLocaleDateString('pt-BR', {
         day: '2-digit',
         month: '2-digit',
@@ -303,10 +330,11 @@ function renderRankingEntries(entries: RankingEntry[]): void {
       return `
         <div class="ranking-row ${topClass}">
           <span class="ranking-pos">${medal}</span>
+          ${rankMedal ? `<img class="ranking-rank-medal" src="${rankMedal.iconSrc}" alt="${escapeHtml(rankMedal.label)}" title="${escapeHtml(rankMedal.label)} (${entry.tier11Count}× Tier 11)" />` : ''}
           ${thumbSrc ? `<img class="ranking-helmet" src="${thumbSrc}" alt="${escapeHtml(tierSpec.name)}" />` : ''}
           <div class="ranking-info">
             <span class="ranking-name">${escapeHtml(entry.name)}</span>
-            <span class="ranking-meta">${escapeHtml(tierSpec.name)} • ${entry.merges} fusões • ${dateStr}</span>
+            <span class="ranking-meta">${escapeHtml(rankText)}${escapeHtml(tierSpec.name)} • ${entry.merges} fusões • ${dateStr}</span>
           </div>
           <strong class="ranking-score">${entry.score.toLocaleString('pt-BR')}</strong>
         </div>
@@ -444,6 +472,21 @@ function syncHud(): void {
 
   buildEvolutionViews();
   updatePhaseHud();
+
+  if (gameMode === 'infinite') {
+    const tier11Count = physics.forgedCounts[10] ?? 0;
+    const rankMedal = getRankMedalByTier11Count(tier11Count);
+    if (rankMedal) {
+      infiniteRankImg.src = rankMedal.iconSrc;
+      infiniteRankImg.alt = rankMedal.label;
+      infiniteRankLabel.textContent = `${rankMedal.label} • ${tier11Count}× T11`;
+      infiniteRankPill.classList.remove('hidden');
+    } else {
+      infiniteRankPill.classList.add('hidden');
+    }
+  } else {
+    infiniteRankPill.classList.add('hidden');
+  }
 }
 
 function handleMerge(ev: MergeEvent): void {
@@ -456,6 +499,14 @@ function handleMerge(ev: MergeEvent): void {
     showToast('HENSHIN SUPREMO! +1500 PTS!', 2800);
   } else {
     soundEngine.playMerge(ev.toTier, ev.combo);
+    if (gameMode === 'infinite' && ev.toTier === 10 && physics) {
+      const tier11Count = physics.forgedCounts[10] ?? 0;
+      const rankMedal = getRankMedalByTier11Count(tier11Count);
+      if (rankMedal && rankMedal.id !== lastInfiniteRankId) {
+        lastInfiniteRankId = rankMedal.id;
+        showToast(`PATENTE: ${rankMedal.label.toUpperCase()} (${tier11Count}× T11)!`, 2600);
+      }
+    }
     if (ev.isNewUnlock) {
       const tierSpec = HELMET_TIERS[ev.toTier];
       if (!progress.unlockedTiers.includes(ev.toTier)) {
@@ -489,6 +540,17 @@ function handleGameOver(): void {
   const topSpec = HELMET_TIERS[physics.maxSessionTier];
   gameoverHelmetImg.src = sprites.dataUrls[topSpec.tier];
   gameoverHelmetName.textContent = `Maior: ${topSpec.name} (${topSpec.series})`;
+
+  const tier11Count = gameMode === 'infinite' ? (physics.forgedCounts[10] ?? 0) : 0;
+  const rankMedal = getRankMedalByTier11Count(tier11Count);
+  if (rankMedal) {
+    gameoverRankImg.src = rankMedal.iconSrc;
+    gameoverRankImg.alt = rankMedal.label;
+    gameoverRankName.textContent = `${rankMedal.label} (${tier11Count}× Tier 11)`;
+    gameoverRankBadge.classList.remove('hidden');
+  } else {
+    gameoverRankBadge.classList.add('hidden');
+  }
   goScore.textContent = physics.score.toLocaleString('pt-BR');
   goBest.textContent = progress.bestScore.toLocaleString('pt-BR');
   goMerges.textContent = String(physics.mergesCount);
@@ -520,6 +582,7 @@ function startLevel(levelId: number): void {
   btnOpenLevels.classList.remove('hidden');
 
   isBeatRecordThisRun = false;
+  lastInfiniteRankId = null;
   hasSavedCurrentRun = false;
   confirmOverlay.classList.add('hidden');
   gameoverOverlay.classList.add('hidden');
@@ -550,6 +613,7 @@ function switchGameMode(mode: 'infinite' | 'levels'): void {
   phaseHud.classList.add('hidden');
 
   isBeatRecordThisRun = false;
+  lastInfiniteRankId = null;
   hasSavedCurrentRun = false;
   confirmOverlay.classList.add('hidden');
   gameoverOverlay.classList.add('hidden');
@@ -707,6 +771,7 @@ function restartGame(): void {
     return;
   }
   isBeatRecordThisRun = false;
+  lastInfiniteRankId = null;
   hasSavedCurrentRun = false;
   confirmOverlay.classList.add('hidden');
   gameoverOverlay.classList.add('hidden');
@@ -823,6 +888,82 @@ function closeAuthModal(): void {
   authModal.classList.add('hidden');
 }
 
+function setReportStatus(msg: string, kind: 'ok' | 'error' | 'clear'): void {
+  if (kind === 'clear' || !msg) {
+    reportStatus.textContent = '';
+    reportStatus.className = 'report-status hidden';
+    return;
+  }
+  reportStatus.textContent = msg;
+  reportStatus.className = `report-status ${kind === 'ok' ? 'is-ok' : 'is-error'}`;
+}
+
+function clearReportImage(): void {
+  reportImageDataUrl = null;
+  reportImageInput.value = '';
+  reportPreviewImg.removeAttribute('src');
+  reportPreviewWrap.classList.add('hidden');
+}
+
+async function compressReportImage(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('Arquivo de imagem inválido.'));
+    el.src = dataUrl;
+  });
+
+  const maxDim = 1280;
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * scale));
+  const h = Math.max(1, Math.round(img.height * scale));
+
+  const offscreen = document.createElement('canvas');
+  offscreen.width = w;
+  offscreen.height = h;
+  const offCtx = offscreen.getContext('2d');
+  if (!offCtx) return dataUrl;
+  offCtx.drawImage(img, 0, 0, w, h);
+
+  const compressed = offscreen.toDataURL('image/jpeg', 0.85);
+  return compressed.length < dataUrl.length ? compressed : dataUrl;
+}
+
+async function attachReportImageFile(file: File): Promise<void> {
+  if (!file.type.startsWith('image/')) {
+    setReportStatus('Selecione um arquivo de imagem válido (PNG, JPG, WEBP).', 'error');
+    return;
+  }
+  try {
+    setReportStatus('', 'clear');
+    const dataUrl = await compressReportImage(file);
+    reportImageDataUrl = dataUrl;
+    reportPreviewImg.src = dataUrl;
+    reportPreviewWrap.classList.remove('hidden');
+  } catch (err) {
+    setReportStatus(err instanceof Error ? err.message : 'Erro ao processar imagem.', 'error');
+  }
+}
+
+function openReportModal(): void {
+  setReportStatus('', 'clear');
+  if (!reportAuthor.value.trim()) {
+    reportAuthor.value = getSavedPlayerName();
+  }
+  reportModal.classList.remove('hidden');
+}
+
+function closeReportModal(): void {
+  reportModal.classList.add('hidden');
+}
+
 function clientToArenaX(clientX: number): number {
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0) return ARENA_WIDTH / 2;
@@ -840,7 +981,8 @@ function canAcceptBoardInput(): boolean {
       confirmOverlay.classList.contains('hidden') &&
       guideModal.classList.contains('hidden') &&
       levelsModal.classList.contains('hidden') &&
-      authModal.classList.contains('hidden')
+      authModal.classList.contains('hidden') &&
+      reportModal.classList.contains('hidden')
   );
 }
 
@@ -874,6 +1016,7 @@ function bindEvents(): void {
       score: physics.score,
       maxTier: physics.maxSessionTier,
       merges: physics.mergesCount,
+      tier11Count: gameMode === 'infinite' ? (physics.forgedCounts[10] ?? 0) : 0,
     });
     hasSavedCurrentRun = true;
     goPlayerName.disabled = true;
@@ -935,11 +1078,16 @@ function bindEvents(): void {
       closeGuideModal();
       closeLevelsModal();
       closeAuthModal();
+      closeReportModal();
       confirmOverlay.classList.add('hidden');
       return;
     }
 
-    if (document.activeElement === goPlayerName || !authModal.classList.contains('hidden')) {
+    if (
+      document.activeElement === goPlayerName ||
+      !authModal.classList.contains('hidden') ||
+      !reportModal.classList.contains('hidden')
+    ) {
       return;
     }
 
@@ -1001,6 +1149,77 @@ function bindEvents(): void {
   btnCloseGuide.addEventListener('click', closeGuideModal);
   guideModal.addEventListener('click', (e) => {
     if (e.target === guideModal) closeGuideModal();
+  });
+
+  btnReport.addEventListener('click', openReportModal);
+  btnCloseReport.addEventListener('click', closeReportModal);
+  reportModal.addEventListener('click', (e) => {
+    if (e.target === reportModal) closeReportModal();
+  });
+  reportImageInput.addEventListener('change', () => {
+    const file = reportImageInput.files?.[0];
+    if (file) {
+      void attachReportImageFile(file);
+    }
+  });
+  btnReportRemoveImg.addEventListener('click', clearReportImage);
+  reportModal.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          void attachReportImageFile(file);
+          break;
+        }
+      }
+    }
+  });
+  reportForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = reportMessage.value.trim();
+    if (!message) {
+      setReportStatus('Escreva a descrição do bug ou sugestão.', 'error');
+      return;
+    }
+
+    btnReportSubmit.disabled = true;
+    btnReportSubmit.textContent = 'ENVIANDO...';
+    setReportStatus('', 'clear');
+
+    const modeLabel =
+      gameMode === 'levels' && physics?.level ? `Fase ${physics.level.id}` : 'Infinito';
+    const scoreLabel = physics ? `${physics.score} pts` : '0 pts';
+    const context = `${modeLabel} • ${scoreLabel} • ${window.innerWidth}x${window.innerHeight}`;
+
+    try {
+      const res = await fetch('/api/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author: reportAuthor.value.trim(),
+          message,
+          context,
+          imageDataUrl: reportImageDataUrl ?? undefined,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Não foi possível enviar sua mensagem.');
+      }
+
+      reportMessage.value = '';
+      clearReportImage();
+      setReportStatus('Recebido! Jim Carter já levou sua mensagem para nossa equipe.', 'ok');
+      showToast('MENSAGEM ENVIADA COM SUCESSO!', 2400);
+    } catch (err) {
+      setReportStatus(err instanceof Error ? err.message : 'Erro ao enviar mensagem.', 'error');
+    } finally {
+      btnReportSubmit.disabled = false;
+      btnReportSubmit.textContent = 'ENVIAR';
+    }
   });
 
   btnAuth.addEventListener('click', openAuthModal);
@@ -1103,6 +1322,7 @@ function bindEvents(): void {
 }
 
 async function init(): Promise<void> {
+  reportJimImg.src = jimCarterUrl;
   syncHeaderModePill();
   onAuthChange(applyAuthStateToApp);
   void initAuth().then((state) => {

@@ -8,9 +8,13 @@ CREATE TABLE IF NOT EXISTS public.ranking_scores (
   score INTEGER NOT NULL CHECK (score >= 0),
   max_tier INTEGER NOT NULL DEFAULT 0 CHECK (max_tier >= 0 AND max_tier <= 10),
   merges INTEGER NOT NULL DEFAULT 0 CHECK (merges >= 0),
+  tier11_count INTEGER NOT NULL DEFAULT 0 CHECK (tier11_count >= 0),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.ranking_scores
+  ADD COLUMN IF NOT EXISTS tier11_count INTEGER NOT NULL DEFAULT 0 CHECK (tier11_count >= 0);
 
 CREATE INDEX IF NOT EXISTS idx_ranking_scores_order
   ON public.ranking_scores (score DESC, updated_at ASC);
@@ -28,7 +32,8 @@ CREATE OR REPLACE FUNCTION public.submit_ranking_score(
   p_name TEXT,
   p_score INTEGER,
   p_max_tier INTEGER DEFAULT 0,
-  p_merges INTEGER DEFAULT 0
+  p_merges INTEGER DEFAULT 0,
+  p_tier11_count INTEGER DEFAULT 0
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -41,6 +46,7 @@ DECLARE
   v_score INTEGER;
   v_tier INTEGER;
   v_merges INTEGER;
+  v_tier11 INTEGER;
   v_existing public.ranking_scores%ROWTYPE;
   v_saved public.ranking_scores%ROWTYPE;
   v_updated BOOLEAN := true;
@@ -53,6 +59,7 @@ BEGIN
   v_score := GREATEST(0, COALESCE(p_score, 0));
   v_tier := LEAST(10, GREATEST(0, COALESCE(p_max_tier, 0)));
   v_merges := GREATEST(0, COALESCE(p_merges, 0));
+  v_tier11 := GREATEST(0, COALESCE(p_tier11_count, 0));
 
   SELECT * INTO v_existing
   FROM public.ranking_scores
@@ -68,14 +75,15 @@ BEGIN
           score = v_score,
           max_tier = v_tier,
           merges = v_merges,
+          tier11_count = v_tier11,
           updated_at = NOW()
       WHERE id = v_existing.id
       RETURNING * INTO v_saved;
       v_updated := true;
     END IF;
   ELSE
-    INSERT INTO public.ranking_scores (player_key, player_name, score, max_tier, merges)
-    VALUES (v_key, v_clean_name, v_score, v_tier, v_merges)
+    INSERT INTO public.ranking_scores (player_key, player_name, score, max_tier, merges, tier11_count)
+    VALUES (v_key, v_clean_name, v_score, v_tier, v_merges, v_tier11)
     RETURNING * INTO v_saved;
     v_updated := true;
   END IF;
@@ -88,14 +96,15 @@ BEGIN
       'score', v_saved.score,
       'maxTier', v_saved.max_tier,
       'merges', v_saved.merges,
+      'tier11Count', v_saved.tier11_count,
       'createdAt', v_saved.updated_at
     )
   );
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.submit_ranking_score(TEXT, INTEGER, INTEGER, INTEGER) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.submit_ranking_score(TEXT, INTEGER, INTEGER, INTEGER) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.submit_ranking_score(TEXT, INTEGER, INTEGER, INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.submit_ranking_score(TEXT, INTEGER, INTEGER, INTEGER, INTEGER) TO anon, authenticated;
 
 -- ============================================================================
 -- Perfis de Usuário (Login Público + Role ADM + Base para Loja)

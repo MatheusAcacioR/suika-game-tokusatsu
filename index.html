@@ -79,6 +79,18 @@
             <span id="btn-auth-label">ENTRAR</span>
           </button>
           <button
+            id="btn-report"
+            class="icon-btn"
+            type="button"
+            title="Reportar Bug ou Sugestão"
+            aria-label="Reportar Bug ou Sugestão"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 11 18-5v12L3 14v-3z" />
+              <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+            </svg>
+          </button>
+          <button
             id="btn-guide"
             class="icon-btn"
             type="button"
@@ -153,6 +165,10 @@
               <button id="btn-mode-infinite" class="mode-btn is-active" type="button">INFINITO</button>
               <button id="btn-mode-levels" class="mode-btn" type="button">FASES (1–100)</button>
             </div>
+            <div id="infinite-rank-pill" class="infinite-rank-pill hidden" aria-live="polite">
+              <img id="infinite-rank-img" class="infinite-rank-img" alt="Patente atual" />
+              <span id="infinite-rank-label" class="infinite-rank-label"></span>
+            </div>
             <button id="btn-open-levels" class="secondary-btn map-btn hidden" type="button">MAPA DE FASES</button>
           </div>
 
@@ -193,6 +209,13 @@
                   <div id="gameover-helmet-wrap" class="gameover-helmet-wrap">
                     <img id="gameover-helmet-img" alt="Maior capacete alcançado" />
                     <span id="gameover-helmet-name" class="gameover-helmet-name"></span>
+                  </div>
+                  <div id="gameover-rank-badge" class="gameover-rank-badge hidden">
+                    <img id="gameover-rank-img" class="gameover-rank-img" alt="Patente conquistada" />
+                    <div class="gameover-rank-text">
+                      <span class="gameover-rank-kicker">PATENTE INFINITA</span>
+                      <strong id="gameover-rank-name"></strong>
+                    </div>
                   </div>
                   <div class="gameover-stats">
                     <div class="go-stat">
@@ -534,6 +557,74 @@
               SAIR DA CONTA
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Bug Report / Suggestion Modal -->
+      <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <div class="modal-sheet report-sheet">
+          <div class="modal-header report-header">
+            <div class="report-hero">
+              <img id="report-jim-img" class="report-jim-avatar" alt="Jim Carter" />
+              <div>
+                <h2 id="report-title">BUGS &amp; SUGESTÕES</h2>
+                <p class="modal-sub">Jim Carter está aqui para te ouvir! Ele levará seu pedido para nós.</p>
+              </div>
+            </div>
+            <button id="btn-close-report" class="icon-btn" type="button" aria-label="Fechar formulário">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <form id="report-form" class="report-form">
+            <label class="report-field">
+              <span>Seu nome / Nick (opcional)</span>
+              <input
+                id="report-author"
+                type="text"
+                maxlength="40"
+                placeholder="Ex: RangerVermelho"
+                autocomplete="nickname"
+              />
+            </label>
+
+            <label class="report-field">
+              <span>Mensagem *</span>
+              <textarea
+                id="report-message"
+                rows="4"
+                maxlength="1800"
+                required
+                placeholder="Conte o bug que encontrou, em qual fase/tela estava, ou sua sugestão..."
+              ></textarea>
+            </label>
+
+            <div class="report-field">
+              <span>Print da tela (opcional)</span>
+              <div class="report-upload-row">
+                <label class="secondary-btn small-btn report-upload-btn" for="report-image">
+                  📎 ANEXAR PRINT
+                </label>
+                <input id="report-image" type="file" accept="image/*" class="sr-only" />
+                <span class="report-upload-hint">Ou cole uma imagem com Ctrl+V</span>
+              </div>
+              <div id="report-preview-wrap" class="report-preview-wrap hidden">
+                <img id="report-preview-img" alt="Prévia do print anexado" />
+                <button id="btn-report-remove-img" class="secondary-btn small-btn report-remove-btn" type="button">
+                  REMOVER
+                </button>
+              </div>
+            </div>
+
+            <p id="report-status" class="report-status hidden" aria-live="polite"></p>
+
+            <button id="btn-report-submit" class="primary-btn" type="submit">
+              ENVIAR
+            </button>
+          </form>
         </div>
       </div>
     </div>

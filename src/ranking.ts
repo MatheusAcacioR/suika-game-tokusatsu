@@ -6,6 +6,7 @@ export interface RankingEntry {
   score: number;
   maxTier: number;
   merges: number;
+  tier11Count?: number;
   createdAt: string;
 }
 
@@ -19,6 +20,7 @@ interface SupabaseRankingRow {
   score: number;
   max_tier: number;
   merges: number;
+  tier11_count?: number;
   updated_at: string;
 }
 
@@ -29,6 +31,7 @@ function mapSupabaseRow(row: SupabaseRankingRow): RankingEntry {
     score: row.score,
     maxTier: row.max_tier,
     merges: row.merges,
+    tier11Count: row.tier11_count ?? 0,
     createdAt: row.updated_at,
   };
 }
@@ -76,11 +79,18 @@ function sortAndTrim(entries: RankingEntry[]): RankingEntry[] {
 
 async function fetchSupabaseLeaderboard(): Promise<RankingEntry[] | null> {
   if (!HAS_SUPABASE) return null;
-  const url = `${SUPABASE_URL}/rest/v1/ranking_scores?select=id,player_name,score,max_tier,merges,updated_at&order=score.desc,updated_at.asc&limit=${MAX_ENTRIES}`;
-  const res = await fetch(url, {
+  const urlWithTier11 = `${SUPABASE_URL}/rest/v1/ranking_scores?select=id,player_name,score,max_tier,merges,tier11_count,updated_at&order=score.desc,updated_at.asc&limit=${MAX_ENTRIES}`;
+  let res = await fetch(urlWithTier11, {
     headers: supabaseHeaders(),
     cache: 'no-store',
   });
+  if (!res.ok) {
+    const legacyUrl = `${SUPABASE_URL}/rest/v1/ranking_scores?select=id,player_name,score,max_tier,merges,updated_at&order=score.desc,updated_at.asc&limit=${MAX_ENTRIES}`;
+    res = await fetch(legacyUrl, {
+      headers: supabaseHeaders(),
+      cache: 'no-store',
+    });
+  }
   if (!res.ok) return null;
   const rows = (await res.json()) as SupabaseRankingRow[];
   return Array.isArray(rows) ? rows.map(mapSupabaseRow) : null;
@@ -115,22 +125,25 @@ export async function submitScore(payload: {
   score: number;
   maxTier: number;
   merges: number;
+  tier11Count?: number;
 }): Promise<{ entries: RankingEntry[]; savedEntry: RankingEntry; updated: boolean }> {
   const cleanName = payload.name.trim().replace(/\s+/g, ' ').slice(0, 18) || 'Ranger Anônimo';
   savePlayerName(cleanName);
 
+  const tier11Count = Math.max(0, Math.round(payload.tier11Count ?? 0));
   const newEntry: RankingEntry = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     name: cleanName,
     score: Math.max(0, Math.round(payload.score)),
     maxTier: payload.maxTier,
     merges: payload.merges,
+    tier11Count,
     createdAt: new Date().toISOString(),
   };
 
   try {
     if (HAS_SUPABASE) {
-      const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_ranking_score`, {
+      let rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_ranking_score`, {
         method: 'POST',
         headers: supabaseHeaders(),
         body: JSON.stringify({
@@ -138,8 +151,21 @@ export async function submitScore(payload: {
           p_score: newEntry.score,
           p_max_tier: newEntry.maxTier,
           p_merges: newEntry.merges,
+          p_tier11_count: tier11Count,
         }),
       });
+      if (!rpcRes.ok) {
+        rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_ranking_score`, {
+          method: 'POST',
+          headers: supabaseHeaders(),
+          body: JSON.stringify({
+            p_name: cleanName,
+            p_score: newEntry.score,
+            p_max_tier: newEntry.maxTier,
+            p_merges: newEntry.merges,
+          }),
+        });
+      }
       if (rpcRes.ok) {
         const rpcData = (await rpcRes.json()) as {
           savedEntry?: RankingEntry;

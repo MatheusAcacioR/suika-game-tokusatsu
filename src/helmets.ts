@@ -6,14 +6,24 @@ import midorengerUrl from '../assets/midorenger_helmet.png';
 import momorengerUrl from '../assets/momorenger_helmet.png';
 import redFlashUrl from '../assets/red_flash_helmet_by_yurtigo_deqevez-removebg-preview.png';
 import blueFlashUrl from '../assets/blue_flash_helmet.png';
+import greenFlashUrl from '../assets/green_flash_helmet.png';
+import yellowFlashUrl from '../assets/yellow_flash_helmet.png';
+import pinkFlashUrl from '../assets/pink_flash_helmet.png';
 import redMaskUrl from '../assets/red_mask_helmet_by_yurtigo_db87q4n-removebg-preview.png';
 import blueMaskUrl from '../assets/blue_mask_helmet.png';
+import blackMaskUrl from '../assets/black_mask_helmet.png';
 import tyrannoUrl from '../assets/tyranno_ranger_helmet_by_yurtigo_d7omk2m-removebg-preview.png';
 import triceraUrl from '../assets/tricera_ranger_helmet.png';
 import hurricaneUrl from '../assets/hurricane_red_helmet_by_yurtigo_ddbi3oe-removebg-preview.png';
 import hurricaneBlueUrl from '../assets/hurricane_blue_helmet.png';
+import kabutoRaigerUrl from '../assets/kabuto_raiger_helmet.png';
+import kuwagaRaigerUrl from '../assets/kuwaga_raiger_helmet.png';
 import shurikengerUrl from '../assets/shurikenger_helmet.png';
 import magiredUrl from '../assets/magired_helmet_by_yurtigo_ddfx1sy.png';
+import magiblueUrl from '../assets/magiblue_helmet.png';
+import magigreenUrl from '../assets/magigreen_helmet.png';
+import magiyellowUrl from '../assets/magiyellow_helmet.png';
+import magipinkUrl from '../assets/magipink_helmet.png';
 import magishineUrl from '../assets/magishine_helmet.png';
 import gekiUrl from '../assets/geki_red_helmet_by_yurtigo_dd1o4qk-removebg-preview.png';
 import gekiBlueUrl from '../assets/geki_blue_helmet.png';
@@ -174,6 +184,39 @@ const RAW_TIERS: RawTierSpec[] = [
         accent: '#29b6f6',
         callout: 'Star Condor!',
       },
+      {
+        id: 'green-flash',
+        name: 'Green Flash',
+        series: 'Flashman',
+        year: '1986',
+        roleLabel: 'Green',
+        src: greenFlashUrl,
+        crop: [53, 114, 355, 399],
+        accent: '#00e676',
+        callout: 'Prism Kaiser!',
+      },
+      {
+        id: 'yellow-flash',
+        name: 'Yellow Flash',
+        series: 'Flashman',
+        year: '1986',
+        roleLabel: 'Yellow',
+        src: yellowFlashUrl,
+        crop: [54, 114, 353, 399],
+        accent: '#ffd740',
+        callout: 'Prism Baton!',
+      },
+      {
+        id: 'pink-flash',
+        name: 'Pink Flash',
+        series: 'Flashman',
+        year: '1986',
+        roleLabel: 'Pink',
+        src: pinkFlashUrl,
+        crop: [56, 114, 349, 399],
+        accent: '#ff66b2',
+        callout: 'Prism Boots!',
+      },
     ],
   },
   {
@@ -202,6 +245,17 @@ const RAW_TIERS: RawTierSpec[] = [
         crop: [83, 114, 294, 399],
         accent: '#448aff',
         callout: 'Aura Blue!',
+      },
+      {
+        id: 'black-mask',
+        name: 'Black Mask',
+        series: 'Maskman',
+        year: '1987',
+        roleLabel: 'Black',
+        src: blackMaskUrl,
+        crop: [84, 114, 293, 399],
+        accent: '#90a4ae',
+        callout: 'Masky Rod!',
       },
     ],
   },
@@ -261,6 +315,39 @@ const RAW_TIERS: RawTierSpec[] = [
         accent: '#40c4ff',
         callout: 'Sonic Megaphone!',
       },
+      {
+        id: 'kabuto-raiger',
+        name: 'Kabuto Raiger',
+        series: 'Hurricaneger',
+        year: '2002',
+        roleLabel: 'Gouraiger',
+        src: kabutoRaigerUrl,
+        crop: [108, 114, 244, 399],
+        accent: '#e53935',
+        callout: 'Jinrai!',
+        colliderCircles: [
+          { x: 0, y: 0.04, r: 0.44 },
+          { x: 0, y: 0.25, r: 0.34 },
+          { x: 0, y: -0.32, r: 0.16 },
+        ],
+      },
+      {
+        id: 'kuwaga-raiger',
+        name: 'Kuwaga Raiger',
+        series: 'Hurricaneger',
+        year: '2002',
+        roleLabel: 'Gouraiger',
+        src: kuwagaRaigerUrl,
+        crop: [94, 114, 273, 399],
+        accent: '#3949ab',
+        callout: 'Ikazuchi!',
+        colliderCircles: [
+          { x: 0, y: 0.04, r: 0.44 },
+          { x: 0, y: 0.24, r: 0.34 },
+          { x: -0.18, y: -0.32, r: 0.14 },
+          { x: 0.18, y: -0.32, r: 0.14 },
+        ],
+      },
     ],
   },
   {
@@ -280,6 +367,66 @@ const RAW_TIERS: RawTierSpec[] = [
         callout: 'Maagi Magi!',
         colliderCircles: [
           { x: 0, y: -0.09, r: 0.45 },
+          { x: 0, y: 0.22, r: 0.33 },
+        ],
+      },
+      {
+        id: 'magiblue',
+        name: 'MagiBlue',
+        series: 'Magiranger',
+        year: '2005',
+        roleLabel: 'Blue',
+        src: magiblueUrl,
+        crop: [81, 114, 298, 399],
+        accent: '#2979ff',
+        callout: 'Maagi Giruma!',
+        colliderCircles: [
+          { x: 0, y: -0.08, r: 0.45 },
+          { x: 0, y: 0.22, r: 0.33 },
+        ],
+      },
+      {
+        id: 'magigreen',
+        name: 'MagiGreen',
+        series: 'Magiranger',
+        year: '2005',
+        roleLabel: 'Green',
+        src: magigreenUrl,
+        crop: [78, 114, 304, 399],
+        accent: '#00e676',
+        callout: 'Magi Bolt!',
+        colliderCircles: [
+          { x: 0, y: -0.08, r: 0.45 },
+          { x: 0, y: 0.22, r: 0.33 },
+        ],
+      },
+      {
+        id: 'magiyellow',
+        name: 'MagiYellow',
+        series: 'Magiranger',
+        year: '2005',
+        roleLabel: 'Yellow',
+        src: magiyellowUrl,
+        crop: [92, 114, 277, 399],
+        accent: '#ffd740',
+        callout: 'Magi Thunder!',
+        colliderCircles: [
+          { x: 0, y: -0.08, r: 0.45 },
+          { x: 0, y: 0.22, r: 0.33 },
+        ],
+      },
+      {
+        id: 'magipink',
+        name: 'MagiPink',
+        series: 'Magiranger',
+        year: '2005',
+        roleLabel: 'Pink',
+        src: magipinkUrl,
+        crop: [86, 114, 288, 399],
+        accent: '#ff66b2',
+        callout: 'Magi Wind!',
+        colliderCircles: [
+          { x: 0, y: -0.08, r: 0.45 },
           { x: 0, y: 0.22, r: 0.33 },
         ],
       },
