@@ -1,3 +1,5 @@
+import { HAS_SUPABASE, SUPABASE_URL, supabaseHeaders } from './supabase';
+
 export interface RankingEntry {
   id: string;
   name: string;
@@ -11,10 +13,6 @@ const LOCAL_RANKING_KEY = 'suikatsu_ranking_v1';
 const PLAYER_NAME_KEY = 'suikatsu_player_name_v1';
 const MAX_ENTRIES = 50;
 
-const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
-const SUPABASE_ANON_KEY = String(import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
-const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-
 interface SupabaseRankingRow {
   id: number | string;
   player_name: string;
@@ -22,14 +20,6 @@ interface SupabaseRankingRow {
   max_tier: number;
   merges: number;
   updated_at: string;
-}
-
-function supabaseHeaders(): Record<string, string> {
-  return {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-    'Content-Type': 'application/json',
-  };
 }
 
 function mapSupabaseRow(row: SupabaseRankingRow): RankingEntry {

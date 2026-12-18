@@ -1,6 +1,16 @@
 import './style.css';
 import { soundEngine } from './audio';
-import { ALL_HELMETS_UNLOCKED, APP_MODE } from './config';
+import {
+  AuthState,
+  getAuthState,
+  initAuth,
+  onAuthChange,
+  signInWithGoogle,
+  signInWithPassword,
+  signOut,
+  signUpWithPassword,
+} from './auth';
+import { isAllUnlocked, setAuthUnlockState } from './config';
 import {
   applySelectedHelmets,
   HELMET_TIERS,
@@ -17,6 +27,7 @@ import {
   fetchLeaderboard,
   getSavedPlayerName,
   RankingEntry,
+  savePlayerName,
   submitScore,
 } from './ranking';
 import { SuikaRenderer } from './renderer';
@@ -55,6 +66,29 @@ const loadingOverlay = document.getElementById('loading-overlay') as HTMLDivElem
 const gameoverOverlay = document.getElementById('gameover-overlay') as HTMLDivElement;
 const confirmOverlay = document.getElementById('confirm-overlay') as HTMLDivElement;
 const guideModal = document.getElementById('guide-modal') as HTMLDivElement;
+const btnAuth = document.getElementById('btn-auth') as HTMLButtonElement;
+const btnAuthLabel = document.getElementById('btn-auth-label') as HTMLSpanElement;
+const authModal = document.getElementById('auth-modal') as HTMLDivElement;
+const btnCloseAuth = document.getElementById('btn-close-auth') as HTMLButtonElement;
+const authNotConfigured = document.getElementById('auth-not-configured') as HTMLDivElement;
+const btnGoogleLogin = document.getElementById('btn-google-login') as HTMLButtonElement;
+const authGuestPanel = document.getElementById('auth-guest-panel') as HTMLDivElement;
+const authUserPanel = document.getElementById('auth-user-panel') as HTMLDivElement;
+const btnAuthTabLogin = document.getElementById('btn-auth-tab-login') as HTMLButtonElement;
+const btnAuthTabSignup = document.getElementById('btn-auth-tab-signup') as HTMLButtonElement;
+const authForm = document.getElementById('auth-form') as HTMLFormElement;
+const authNameField = document.getElementById('auth-name-field') as HTMLLabelElement;
+const authNameInput = document.getElementById('auth-name-input') as HTMLInputElement;
+const authEmailInput = document.getElementById('auth-email-input') as HTMLInputElement;
+const authPasswordInput = document.getElementById('auth-password-input') as HTMLInputElement;
+const authStatus = document.getElementById('auth-status') as HTMLParagraphElement;
+const btnAuthSubmit = document.getElementById('btn-auth-submit') as HTMLButtonElement;
+const authUserName = document.getElementById('auth-user-name') as HTMLElement;
+const authUserEmail = document.getElementById('auth-user-email') as HTMLElement;
+const authRoleBadge = document.getElementById('auth-role-badge') as HTMLElement;
+const authUserCoins = document.getElementById('auth-user-coins') as HTMLElement;
+const authUserHelmets = document.getElementById('auth-user-helmets') as HTMLElement;
+const btnAuthLogout = document.getElementById('btn-auth-logout') as HTMLButtonElement;
 const guideGrid = document.getElementById('guide-grid') as HTMLDivElement;
 const guideSubtitle = document.getElementById('guide-subtitle') as HTMLElement;
 const toastBanner = document.getElementById('toast-banner') as HTMLDivElement;
@@ -591,7 +625,7 @@ function handleLevelComplete(won: boolean, reason: string): void {
 
 function renderLevelsModal(chapter = activeChapter): void {
   activeChapter = chapter;
-  const maxUnlocked = ALL_HELMETS_UNLOCKED ? LEVELS.length : progress.highestUnlockedLevel;
+  const maxUnlocked = isAllUnlocked() ? LEVELS.length : progress.highestUnlockedLevel;
   const totalStars = Object.values(progress.levelStars).reduce((sum, s) => sum + s, 0);
   levelsSubtitle.textContent = `Desbloqueadas: ${maxUnlocked}/${LEVELS.length} • Estrelas: ${totalStars}/${LEVELS.length * 3}`;
 
@@ -690,6 +724,105 @@ function closeGuideModal(): void {
   guideModal.classList.add('hidden');
 }
 
+let authFormMode: 'login' | 'signup' = 'login';
+
+function setAuthStatus(message: string, kind: 'error' | 'ok' | 'clear'): void {
+  if (kind === 'clear' || !message) {
+    authStatus.textContent = '';
+    authStatus.className = 'auth-status hidden';
+    return;
+  }
+  authStatus.textContent = message;
+  authStatus.className = `auth-status ${kind === 'error' ? 'is-error' : 'is-ok'}`;
+}
+
+function setAuthFormMode(mode: 'login' | 'signup'): void {
+  authFormMode = mode;
+  btnAuthTabLogin.classList.toggle('is-active', mode === 'login');
+  btnAuthTabSignup.classList.toggle('is-active', mode === 'signup');
+  authNameField.classList.toggle('hidden', mode !== 'signup');
+  authPasswordInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  btnAuthSubmit.textContent = mode === 'login' ? 'ENTRAR' : 'CRIAR CONTA';
+  setAuthStatus('', 'clear');
+}
+
+function syncHeaderModePill(): void {
+  const brandH1 = document.querySelector('.brand-text h1');
+  if (!brandH1) return;
+  const existing = brandH1.querySelector('.env-pill');
+  const showAdm = isAllUnlocked();
+
+  if (showAdm) {
+    if (!existing) {
+      const modePill = document.createElement('span');
+      modePill.className = 'env-pill env-pill-adm';
+      modePill.textContent = 'ADM';
+      brandH1.appendChild(modePill);
+    }
+  } else if (existing) {
+    existing.remove();
+  }
+}
+
+function renderAuthUi(state: AuthState): void {
+  btnAuth.classList.toggle('is-logged', state.isLoggedIn && !state.isAdmin);
+  btnAuth.classList.toggle('is-adm', state.isAdmin);
+
+  if (state.isLoggedIn && state.profile) {
+    const shortName = state.profile.displayName.slice(0, 12);
+    btnAuthLabel.textContent = state.isAdmin ? `ADM · ${shortName}` : shortName;
+  } else {
+    btnAuthLabel.textContent = 'ENTRAR';
+  }
+
+  authNotConfigured.classList.toggle('hidden', state.isConfigured);
+  authGuestPanel.classList.toggle('hidden', !state.isConfigured || state.isLoggedIn);
+  authUserPanel.classList.toggle('hidden', !state.isConfigured || !state.isLoggedIn);
+
+  if (state.isLoggedIn && state.profile) {
+    authUserName.textContent = state.profile.displayName;
+    authUserEmail.textContent = state.profile.email;
+    authRoleBadge.textContent = state.isAdmin ? 'ADM (TUDO LIBERADO)' : 'JOGADOR';
+    authRoleBadge.classList.toggle('is-adm', state.isAdmin);
+    authUserCoins.textContent = state.profile.coins.toLocaleString('pt-BR');
+    authUserHelmets.textContent = state.isAdmin
+      ? 'Todos'
+      : String(state.profile.unlockedHelmets.length);
+  }
+}
+
+function applyAuthStateToApp(state: AuthState): void {
+  setAuthUnlockState(state.isAdmin, state.profile?.unlockedHelmets ?? []);
+  syncHeaderModePill();
+  renderAuthUi(state);
+
+  if (state.profile?.displayName && !getSavedPlayerName()) {
+    savePlayerName(state.profile.displayName);
+  }
+
+  applySelectedHelmets(progress.selectedVariants);
+  if (sprites) {
+    syncActiveSprites(sprites);
+    syncHud();
+    if (activeTab === 'inventory') {
+      renderInventory();
+    }
+  }
+  if (!levelsModal.classList.contains('hidden')) {
+    renderLevelsModal(activeChapter);
+  }
+}
+
+function openAuthModal(): void {
+  setAuthStatus('', 'clear');
+  renderAuthUi(getAuthState());
+  authModal.classList.remove('hidden');
+}
+
+function closeAuthModal(): void {
+  authModal.classList.add('hidden');
+}
+
 function clientToArenaX(clientX: number): number {
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0) return ARENA_WIDTH / 2;
@@ -706,7 +839,8 @@ function canAcceptBoardInput(): boolean {
       levelResultOverlay.classList.contains('hidden') &&
       confirmOverlay.classList.contains('hidden') &&
       guideModal.classList.contains('hidden') &&
-      levelsModal.classList.contains('hidden')
+      levelsModal.classList.contains('hidden') &&
+      authModal.classList.contains('hidden')
   );
 }
 
@@ -800,11 +934,12 @@ function bindEvents(): void {
     if (e.key === 'Escape') {
       closeGuideModal();
       closeLevelsModal();
+      closeAuthModal();
       confirmOverlay.classList.add('hidden');
       return;
     }
 
-    if (document.activeElement === goPlayerName) {
+    if (document.activeElement === goPlayerName || !authModal.classList.contains('hidden')) {
       return;
     }
 
@@ -868,6 +1003,62 @@ function bindEvents(): void {
     if (e.target === guideModal) closeGuideModal();
   });
 
+  btnAuth.addEventListener('click', openAuthModal);
+  btnCloseAuth.addEventListener('click', closeAuthModal);
+  authModal.addEventListener('click', (e) => {
+    if (e.target === authModal) closeAuthModal();
+  });
+  btnAuthTabLogin.addEventListener('click', () => setAuthFormMode('login'));
+  btnAuthTabSignup.addEventListener('click', () => setAuthFormMode('signup'));
+  btnGoogleLogin.addEventListener('click', () => {
+    setAuthStatus('', 'clear');
+    signInWithGoogle();
+  });
+
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = authEmailInput.value.trim();
+    const password = authPasswordInput.value;
+    if (!email || !password) return;
+
+    btnAuthSubmit.disabled = true;
+    btnAuthSubmit.textContent = authFormMode === 'login' ? 'ENTRANDO...' : 'CRIANDO...';
+    setAuthStatus('', 'clear');
+
+    try {
+      if (authFormMode === 'login') {
+        await signInWithPassword(email, password);
+        authPasswordInput.value = '';
+        closeAuthModal();
+      } else {
+        const result = await signUpWithPassword(email, password, authNameInput.value);
+        authPasswordInput.value = '';
+        if (result.needsEmailConfirmation) {
+          setAuthStatus(
+            'Conta criada! Verifique seu e-mail para confirmar o cadastro e depois faça login.',
+            'ok'
+          );
+          setAuthFormMode('login');
+        } else {
+          closeAuthModal();
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erro ao autenticar.';
+      setAuthStatus(msg, 'error');
+    } finally {
+      btnAuthSubmit.disabled = false;
+      btnAuthSubmit.textContent = authFormMode === 'login' ? 'ENTRAR' : 'CRIAR CONTA';
+    }
+  });
+
+  btnAuthLogout.addEventListener('click', async () => {
+    btnAuthLogout.disabled = true;
+    await signOut();
+    btnAuthLogout.disabled = false;
+    closeAuthModal();
+  });
+
   btnRestart.addEventListener('click', () => {
     if (activeTab !== 'game') {
       switchTab('game');
@@ -912,15 +1103,14 @@ function bindEvents(): void {
 }
 
 async function init(): Promise<void> {
-  if (APP_MODE !== 'prod') {
-    const brandH1 = document.querySelector('.brand-text h1');
-    if (brandH1) {
-      const modePill = document.createElement('span');
-      modePill.className = `env-pill env-pill-${APP_MODE}`;
-      modePill.textContent = APP_MODE.toUpperCase();
-      brandH1.appendChild(modePill);
+  syncHeaderModePill();
+  onAuthChange(applyAuthStateToApp);
+  void initAuth().then((state) => {
+    if (state.oauthError) {
+      openAuthModal();
+      setAuthStatus(state.oauthError, 'error');
     }
-  }
+  });
 
   updateSoundUi();
   resizeStage();

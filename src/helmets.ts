@@ -1,4 +1,4 @@
-import { ALL_HELMETS_UNLOCKED } from './config';
+import { hasUnlockedHelmet, isAllUnlocked } from './config';
 import akarangerUrl from '../assets/akaranger_helmet_by_yurtigo_d8ki2dt-removebg-preview.png';
 import aorangerUrl from '../assets/aoranger_helmet.png';
 import redFlashUrl from '../assets/red_flash_helmet_by_yurtigo_deqevez-removebg-preview.png';
@@ -534,7 +534,7 @@ export const TIER_SLOTS: TierSlot[] = RAW_TIERS.map((rawTier, tier) => ({
 export const HELMET_TIERS: HelmetVariant[] = TIER_SLOTS.map((slot) => slot.variants[0]);
 
 export function isVariantUnlocked(variant: HelmetVariant): boolean {
-  if (ALL_HELMETS_UNLOCKED) return true;
+  if (isAllUnlocked() || hasUnlockedHelmet(variant.id)) return true;
   const starter = TIER_SLOTS[variant.tier]?.variants[0];
   return Boolean(starter && starter.id === variant.id);
 }

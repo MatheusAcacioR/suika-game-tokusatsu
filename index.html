@@ -66,6 +66,19 @@
 
         <div class="topbar-actions">
           <button
+            id="btn-auth"
+            class="auth-pill-btn"
+            type="button"
+            title="Conta / Login"
+            aria-label="Conta e Login"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span id="btn-auth-label">ENTRAR</span>
+          </button>
+          <button
             id="btn-guide"
             class="icon-btn"
             type="button"
@@ -384,6 +397,142 @@
                 Vibração: LIGADA
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auth / Account Modal -->
+      <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="modal-sheet auth-sheet">
+          <div class="modal-header">
+            <div>
+              <h2 id="auth-title">CONTA SENTAI</h2>
+              <p id="auth-subtitle" class="modal-sub">Entre ou crie sua conta para salvar progresso e usar a Loja</p>
+            </div>
+            <button id="btn-close-auth" class="icon-btn" type="button" aria-label="Fechar janela de conta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="auth-not-configured" class="auth-notice hidden">
+            Login indisponível: configure <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> no ambiente.
+          </div>
+
+          <!-- Logged-out View -->
+          <div id="auth-guest-panel">
+            <button id="btn-google-login" class="google-sentai-btn" type="button">
+              <svg class="google-sentai-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <!-- Morpher hexagonal/octagonal shield -->
+                <polygon
+                  points="9,2 23,2 30,9 30,23 23,30 9,30 2,23 2,9"
+                  fill="#0b1224"
+                  stroke="#ffd23f"
+                  stroke-width="1.6"
+                />
+                <!-- Sentai V-crest crown -->
+                <polygon points="10,6.2 16,9.2 22,6.2 19.8,4.2 16,6.4 12.2,4.2" fill="#ffd23f" />
+                <!-- Top Red Ranger arc -->
+                <path
+                  d="M22.2 11.1A7.6 7.6 0 0 0 10.3 11.3L12.9 13.7A4.2 4.2 0 0 1 19.6 13.5Z"
+                  fill="#ff2e43"
+                />
+                <!-- Left Yellow Ranger arc -->
+                <path
+                  d="M10.3 11.3A7.6 7.6 0 0 0 10.2 21.1L12.8 18.7A4.2 4.2 0 0 1 12.9 13.7Z"
+                  fill="#ffd23f"
+                />
+                <!-- Bottom Green Ranger arc -->
+                <path
+                  d="M10.2 21.1A7.6 7.6 0 0 0 22.8 20.4L19.7 18.2A4.2 4.2 0 0 1 12.8 18.7Z"
+                  fill="#22c55e"
+                />
+                <!-- Right Blue Ranger visor bar -->
+                <path
+                  d="M16.2 14.8H24.2L23.2 17.8C22.6 19.6 21.3 21.2 19.6 22.1L18.2 19.1C19.2 18.6 19.8 17.8 20.1 17.2H16.2Z"
+                  fill="#1d8cf8"
+                />
+                <!-- Visor gleam -->
+                <line x1="17" y1="15.8" x2="22.8" y2="15.8" stroke="#7dd3fc" stroke-width="0.9" stroke-linecap="round" />
+              </svg>
+              <span>ENTRAR COM GOOGLE</span>
+            </button>
+
+            <div class="auth-divider"><span>ou com e-mail</span></div>
+
+            <div class="auth-mode-switch" role="tablist" aria-label="Tipo de acesso">
+              <button id="btn-auth-tab-login" class="mode-btn is-active" type="button">ENTRAR</button>
+              <button id="btn-auth-tab-signup" class="mode-btn" type="button">CRIAR CONTA</button>
+            </div>
+
+            <form id="auth-form" class="auth-form">
+              <label id="auth-name-field" class="auth-field hidden">
+                <span>Nome de Ranger (opcional)</span>
+                <input
+                  id="auth-name-input"
+                  type="text"
+                  maxlength="24"
+                  placeholder="Ex.: RedMask"
+                  autocomplete="nickname"
+                />
+              </label>
+
+              <label class="auth-field">
+                <span>E-mail</span>
+                <input
+                  id="auth-email-input"
+                  type="email"
+                  required
+                  placeholder="voce@exemplo.com"
+                  autocomplete="email"
+                />
+              </label>
+
+              <label class="auth-field">
+                <span>Senha</span>
+                <input
+                  id="auth-password-input"
+                  type="password"
+                  required
+                  minlength="6"
+                  placeholder="Mínimo 6 caracteres"
+                  autocomplete="current-password"
+                />
+              </label>
+
+              <p id="auth-status" class="auth-status hidden" aria-live="polite"></p>
+
+              <button id="btn-auth-submit" class="primary-btn" type="submit">ENTRAR</button>
+            </form>
+          </div>
+
+          <!-- Logged-in View -->
+          <div id="auth-user-panel" class="auth-user-panel hidden">
+            <div class="auth-profile-card">
+              <div class="auth-profile-top">
+                <div>
+                  <strong id="auth-user-name" class="auth-user-name">Ranger</strong>
+                  <span id="auth-user-email" class="auth-user-email">email@exemplo.com</span>
+                </div>
+                <span id="auth-role-badge" class="auth-role-badge">JOGADOR</span>
+              </div>
+              <div class="auth-profile-stats">
+                <div class="auth-stat-box">
+                  <span class="stat-label">MOEDAS (LOJA)</span>
+                  <strong id="auth-user-coins">0</strong>
+                </div>
+                <div class="auth-stat-box">
+                  <span class="stat-label">CAPACETES EXTRAS</span>
+                  <strong id="auth-user-helmets">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-auth-logout" class="secondary-btn auth-logout-btn" type="button">
+              SAIR DA CONTA
+            </button>
           </div>
         </div>
       </div>
