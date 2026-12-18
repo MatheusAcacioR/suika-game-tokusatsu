@@ -148,7 +148,10 @@ async function fetchProfile(session: StoredSession): Promise<UserProfile> {
       headers: supabaseHeaders(session.accessToken),
       cache: 'no-store',
     });
-    if (!res.ok) return fallbackProfile;
+    if (!res.ok) {
+      console.warn('[Suikatsu Auth] Falha ao buscar perfil:', res.status);
+      return fallbackProfile;
+    }
     const rows = (await res.json()) as SupabaseProfileRow[];
     const row = Array.isArray(rows) ? rows[0] : undefined;
     if (!row) return fallbackProfile;

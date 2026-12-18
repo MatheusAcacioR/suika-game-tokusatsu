@@ -1,6 +1,9 @@
 import { hasUnlockedHelmet, isAllUnlocked } from './config';
 import akarangerUrl from '../assets/akaranger_helmet_by_yurtigo_d8ki2dt-removebg-preview.png';
 import aorangerUrl from '../assets/aoranger_helmet.png';
+import kirengerUrl from '../assets/kirenger_helmet.png';
+import midorengerUrl from '../assets/midorenger_helmet.png';
+import momorengerUrl from '../assets/momorenger_helmet.png';
 import redFlashUrl from '../assets/red_flash_helmet_by_yurtigo_deqevez-removebg-preview.png';
 import blueFlashUrl from '../assets/blue_flash_helmet.png';
 import redMaskUrl from '../assets/red_mask_helmet_by_yurtigo_db87q4n-removebg-preview.png';
@@ -108,6 +111,39 @@ const RAW_TIERS: RawTierSpec[] = [
         crop: [84, 114, 292, 399],
         accent: '#2979ff',
         callout: 'Blue Cherry!',
+      },
+      {
+        id: 'kirenger',
+        name: 'Kirenger',
+        series: 'Gorenger',
+        year: '1975',
+        roleLabel: 'Yellow',
+        src: kirengerUrl,
+        crop: [70, 114, 320, 399],
+        accent: '#ffd740',
+        callout: 'Curry Power!',
+      },
+      {
+        id: 'midorenger',
+        name: 'Midorenger',
+        series: 'Gorenger',
+        year: '1975',
+        roleLabel: 'Green',
+        src: midorengerUrl,
+        crop: [78, 114, 305, 399],
+        accent: '#00e676',
+        callout: 'Midomerang!',
+      },
+      {
+        id: 'momorenger',
+        name: 'Momorenger',
+        series: 'Gorenger',
+        year: '1975',
+        roleLabel: 'Pink',
+        src: momorengerUrl,
+        crop: [61, 114, 338, 399],
+        accent: '#ff66b2',
+        callout: 'Iikoto!',
       },
     ],
   },

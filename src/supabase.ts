@@ -1,6 +1,7 @@
 export const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL ?? '')
   .trim()
-  .replace(/\/+$/, '');
+  .replace(/\/+$/, '')
+  .replace(/\/(rest|auth)\/v1$/i, '');
 
 export const SUPABASE_ANON_KEY = String(import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
 
